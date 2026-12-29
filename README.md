@@ -8,7 +8,7 @@ Turn your Google Maps Timeline into a cinematic **28-second vertical (9:16) sate
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-blue?style=for-the-badge)
 ![Resolution](https://img.shields.io/badge/Export-1080x1920%20MP4%2FWebM-purple?style=for-the-badge)
 
-### 🚀 [Try the Live App](https://YOUR-USERNAME.github.io/YOUR-REPO/)
+### 🚀 [Try the Live App](https://saumyamittal04.github.io/Travel-Animator-/)
 
 ---
 
