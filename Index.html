@@ -1,0 +1,367 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Travel Timeline Animator — 9:16 Satellite Video Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090e',
+              900: '#0c1018',
+              800: '#131926',
+              700: '#1d2638',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #07090e;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom subtle scrollbars for dark studio UI */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c1018; }
+    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b6b; }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1d2638;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #0c1018;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* 9:16 canvas container maintaining crisp aspect ratio */
+    .canvas-stage {
+      aspect-ratio: 9 / 16;
+      max-height: calc(100vh - 7.5rem);
+      width: auto;
+      max-width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .canvas-stage {
+        max-height: 70vh;
+        width: min(100%, calc(70vh * 9 / 16));
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Header Bar -->
+  <header class="border-b border-slate-800/80 bg-obsidian-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">2026 Travel Timeline Animator</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">100% Local Privacy-First • 9:16 Satellite Video Studio (1080×1920)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          100% Browser-Local
+        </span>
+        <button id="btnLoadSampleTop" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700/80 transition active:scale-[0.98]">
+          Load Sample 2026 India Journey
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT PANEL: Controls & Configuration -->
+    <aside class="lg:col-span-5 xl:col-span-4 space-y-4">
+
+      <!-- 1. File Upload / Drag & Drop Card -->
+      <section class="rounded-2xl bg-obsidian-900 border border-slate-800/90 p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-sky-500/15 text-sky-400 flex items-center justify-center text-xs font-bold">1</span>
+            Google Maps Timeline JSON
+          </h2>
+          <span id="fileStatusBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            No file loaded
+          </span>
+        </div>
+
+        <div id="dropZone" class="relative group border-2 border-dashed border-slate-700 hover:border-sky-500/70 rounded-xl p-5 text-center transition-all cursor-pointer bg-obsidian-950/60 hover:bg-sky-950/15">
+          <input id="fileInput" type="file" accept=".json,application/json" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          <div class="flex flex-col items-center gap-2 pointer-events-none">
+            <div class="w-10 h-10 rounded-xl bg-slate-800/90 group-hover:bg-sky-500/20 flex items-center justify-center text-slate-400 group-hover:text-sky-400 transition">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-200">Drop <code class="text-sky-400 font-mono text-xs">Timeline.json</code> here or click to browse</p>
+            <p class="text-xs text-slate-400">Supports <code class="text-slate-300">semanticSegments</code>, legacy <code class="text-slate-300">timelineObjects</code> &amp; <code class="text-slate-300">locations</code>. Never leaves your device.</p>
+          </div>
+        </div>
+
+        <!-- Quick Stats Row -->
+        <div id="statsGrid" class="grid grid-cols-3 gap-2.5 mt-3.5">
+          <div class="rounded-xl bg-obsidian-950/80 border border-slate-800/80 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400">Points</div>
+            <div id="statPoints" class="text-sm font-bold font-mono text-white mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-obsidian-950/80 border border-slate-800/80 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400">Distance</div>
+            <div id="statDistance" class="text-sm font-bold font-mono text-sky-400 mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-obsidian-950/80 border border-slate-800/80 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400">Trips</div>
+            <div id="statTrips" class="text-sm font-bold font-mono text-fuchsia-400 mt-0.5">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Privacy Shield (Home & Work Hiding) -->
+      <section class="rounded-2xl bg-obsidian-900 border border-slate-800/90 p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">2</span>
+            Home &amp; Work Privacy Shield
+          </h2>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="togglePrivacy" type="checkbox" checked class="sr-only peer" />
+            <div class="w-10 h-5.5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-emerald-500 h-5"></div>
+          </label>
+        </div>
+
+        <div id="privacyBadge" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300 mb-3.5">
+          <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span id="privacyBadgeText">Waiting for timeline data…</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400">Masking Radius around Home/Work</span>
+            <span id="privacyRadiusVal" class="font-mono font-semibold text-sky-300">1.0 km</span>
+          </div>
+          <input id="privacyRadiusSlider" type="range" min="0.5" max="3.0" step="0.1" value="1.0" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+            <span>0.5 km</span>
+            <span>1.5 km</span>
+            <span>3.0 km</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Animation & Map Settings -->
+      <section class="rounded-2xl bg-obsidian-900 border border-slate-800/90 p-4 sm:p-5 shadow-xl space-y-4">
+        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-bold">3</span>
+          Animation &amp; Map Style
+        </h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Year Selector -->
+          <div>
+            <label for="yearSelect" class="block text-xs text-slate-400 mb-1.5">Year Filter</label>
+            <select id="yearSelect" class="w-full rounded-xl bg-obsidian-950 border border-slate-700/90 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="2026">2026</option>
+            </select>
+          </div>
+
+          <!-- Colour Mode -->
+          <div>
+            <label for="colorModeSelect" class="block text-xs text-slate-400 mb-1.5">Route Colouring</label>
+            <select id="colorModeSelect" class="w-full rounded-xl bg-obsidian-950 border border-slate-700/90 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="month">By Month (12 Neon)</option>
+              <option value="trip">By Trip / Segment</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Map Labels Overlay Toggle -->
+        <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <div>
+            <div class="text-xs font-medium text-slate-200">Satellite Place &amp; Border Labels</div>
+            <div class="text-[11px] text-slate-400">Esri World Boundaries &amp; Places overlay</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggleLabels" type="checkbox" checked class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. Video Export Card -->
+      <section class="rounded-2xl bg-gradient-to-b from-obsidian-900 to-obsidian-950 border border-sky-500/30 p-4 sm:p-5 shadow-xl shadow-sky-950/20">
+        <button id="btnRecord" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 hover:from-sky-400 hover:via-indigo-400 hover:to-fuchsia-400 shadow-lg shadow-indigo-500/25 transition active:scale-[0.99] flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span id="recordDot" class="w-3 h-3 rounded-full bg-white shadow"></span>
+          <span id="btnRecordLabel">Record &amp; Download 28s Video (1080×1920)</span>
+        </button>
+
+        <!-- Recording Progress Bar (hidden unless recording) -->
+        <div id="recordingProgressWrap" class="hidden mt-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="recordingStatusText" class="text-sky-300 font-medium">Pre-warming satellite tiles…</span>
+            <span id="recordingPercent" class="font-mono text-white font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="recordingBar" class="h-full bg-gradient-to-r from-sky-400 to-fuchsia-500 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+          Exports a crisp <strong class="text-slate-300">1080×1920 (9:16)</strong> 30fps vertical video (MP4 if supported, otherwise WebM). Plays 0–23s route follow + 23–28s cinematic full-year reveal.
+        </p>
+      </section>
+    </aside>
+
+    <!-- RIGHT PANEL: 9:16 Live Preview Canvas & Transport Controls -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
+      <!-- Canvas Stage -->
+      <div class="relative canvas-stage rounded-2xl overflow-hidden shadow-2xl shadow-black/80 ring-1 ring-slate-700/70 bg-obsidian-950 flex items-center justify-center">
+        <!-- Native 1080x1920 Canvas for crisp 9:16 video export -->
+        <canvas id="mapCanvas" width="1080" height="1920" class="w-full h-full block object-contain"></canvas>
+
+        <!-- Live Recording Indicator Pill on Preview -->
+        <div id="liveRecBadge" class="hidden absolute top-4 left-4 px-3 py-1.5 rounded-full bg-red-600/90 backdrop-blur-md text-white text-xs font-bold tracking-wider flex items-center gap-2 shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+          REC 1080×1920
+        </div>
+      </div>
+
+      <!-- Playback Transport Bar -->
+      <div class="w-full max-w-2xl mt-4 rounded-2xl bg-obsidian-900 border border-slate-800/90 p-3.5 sm:p-4 shadow-xl">
+        <div class="flex items-center gap-3">
+          <button id="btnPlayPause" class="w-11 h-11 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center justify-center transition active:scale-95 shrink-0 shadow-md shadow-sky-500/20" title="Play / Pause">
+            <svg id="iconPlay" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <button id="btnRestart" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition active:scale-95 shrink-0" title="Restart">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <div class="flex-1 flex flex-col gap-1">
+            <input id="scrubSlider" type="range" min="0" max="28" step="0.02" value="0" class="w-full" />
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span id="timeCurrent">00.0s</span>
+              <span id="phaseLabel" class="text-sky-400 font-sans font-medium">Journey Playback</span>
+              <span>28.0s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 2026 TRAVEL TIMELINE ANIMATOR — CORE ENGINE
+     * 100% Local HTML5 Canvas Web Mercator Satellite Renderer + Video Exporter
+     * =========================================================================
+     */
+
+    // --- CONSTANTS ---
+    const CANVAS_W = 1080;
+    const CANVAS_H = 1920;
+    const TOTAL_DURATION = 28.0;       // Total video duration in seconds
+    const JOURNEY_DURATION = 23.0;     // 0s -> 23s: Dot follows journey
+    const REVEAL_DURATION = 5.0;       // 23s -> 28s: Cinematic zoom-out reveal
+    const TILE_SIZE = 256;
+    const MAX_ZOOM = 15;
+    const MIN_ZOOM = 2;
+
+    // 12 High-Contrast Neon Colours (Jan -> Dec)
+    const MONTH_COLORS = [
+      '#38bdf8', // Jan - Sky Neon
+      '#818cf8', // Feb - Indigo Glow
+      '#c084fc', // Mar - Electric Purple
+      '#f472b6', // Apr - Hot Pink
+      '#fb7185', // May - Coral Rose
+      '#fb923c', // Jun - Sunset Orange
+      '#facc15', // Jul - Solar Yellow
+      '#a3e635', // Aug - Lime Volt
+      '#34d399', // Sep - Emerald Mint
+      '#2dd4bf', // Oct - Aqua Teal
+      '#22d3ee', // Nov - Cyan Laser
+      '#f87171', // Dec - Ruby Red
+    ];
+    const MONTH_SHORT = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+    // Built-in Offline Reverse-Geocoding Dictionary (~160 Major Indian & Global Cities)
+    // Strictly city/region level — never exposes exact street/neighbourhood.
+    const CITY_DICTIONARY = [
+      // India - Major Metros & Hubs
+      { n: 'New Delhi, India', lat: 28.6139, lon: 77.2090 },
+      { n: 'Noida, UP', lat: 28.5355, lon: 77.3910 },
+      { n: 'Gurugram, Haryana', lat: 28.4595, lon: 77.0266 },
+      { n: 'Ghaziabad, UP', lat: 28.6692, lon: 77.4538 },
+      { n: 'Faridabad, Haryana', lat: 28.4089, lon: 77.3178 },
+      { n: 'Mumbai, Maharashtra', lat: 19.0760, lon: 72.8777 },
+      { n: 'Navi Mumbai, Maharashtra', lat: 19.0330, lon: 73.0297 },
+      { n: 'Pune, Maharashtra', lat: 18.5204, lon: 73.8567 },
+      { n: 'Bengaluru, Karnataka', lat: 12.9716, lon: 77.5946 },
+      { n: 'Hyderabad, Telangana', lat: 17.3850, lon: 78.4867 },
+      { n: 'Chennai, Tamil Nadu', lat: 13.0827, lon: 80.2707 },
+      { n: 'Kolkata, West Bengal', lat: 22.5726, lon: 88.3639 },
+      { n: 'Ahmedabad, Gujarat', lat: 23.0225, lon: 72.5714 },
+      { n: 'Surat, Gujarat', lat: 21.1702, lon: 72.8311 },
+      { n: 'Vadodara, Gujarat', lat: 22.3072, lon: 73.1812 },
+      // India - North & Himalayas
+      { n: 'Jaipur, Rajasthan', lat: 26.9124, lon: 75.7873 },
+      { n: 'Udaipur, Rajasthan', lat: 24.5854, lon: 73.7125 },
+      { n: 'Jodhpur, Rajasthan', lat: 26.2389, lon: 73.0243 },
+      { n: 'Jaisalmer, Rajasthan', lat: 26.9157, lon: 70.9083 },
+      { n: 'Pushkar, Rajasthan', lat: 26.4897, lon: 74.5511 },
+      { n: 'Agra, UP', lat: 27.1767, lon: 78.0081 },
+      { n: 'Lucknow, UP', lat: 26.8467, lon: 80.9462 }
